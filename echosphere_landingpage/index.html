@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoSphere — Your personal AI speech tutor.</title>
+    <meta name="description" content="Master clear, confident speech with AI. Get real-time feedback on pronunciation, pacing, and clarity.">
+    <!-- SEO and Open Graph Meta Tags -->
+    <meta property="og:title" content="EchoSphere — AI Speech Tutor">
+    <meta property="og:description" content="Master clear, confident speech with AI. Get real-time feedback on pronunciation, pacing, and clarity.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Reset and Variables */
+        :root {
+            --color-indigo: #1F2147;
+            --color-violet: #7B61FF;
+            --color-mint: #4EE3C2;
+            --color-off-white: #F7F8FC;
+            --color-dark-text: #14151F;
+            --font-family: 'Inter', sans-serif;
+            --header-height: 80px;
+            --shadow-soft: 0 10px 30px rgba(31, 33, 71, 0.1);
+            --shadow-strong: 0 15px 40px rgba(20, 21, 31, 0.25);
+            --border-radius-lg: 1rem;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-family);
+            line-height: 1.6;
+            color: var(--color-dark-text);
+            background-color: var(--color-off-white);
+            overflow-x: hidden;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* Skip Link for Accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--color-mint);
+            color: var(--color-dark-text);
+            padding: 8px;
+            z-index: 1000;
+            transition: top 0.3s;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+
+
+        /* Utility Classes */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .section-padding {
+            padding: 6rem 0;
+        }
+        
+        .text-center { text-align: center; }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--color-dark-text);
+        }
+
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; margin-bottom: 2rem; }
+        h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+
+        @media (min-width: 768px) {
+            h1 { font-size: 4rem; }
+            h2 { font-size: 3rem; }
+        }
+
+        /* Buttons & CTAs */
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem 1.8rem;
+            border-radius: var(--border-radius-lg);
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-size: 1rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .button-primary {
+            background-color: var(--color-violet);
+            color: var(--color-off-white);
+            background-image: linear-gradient(45deg, var(--color-violet), #9c83ff);
+        }
+        .button-primary:hover, .button-primary:focus {
+            background-color: #6a4bff;
+            box-shadow: 0 10px 20px rgba(123, 97, 255, 0.4);
+            transform: translateY(-2px);
+            outline: 2px solid var(--color-mint);
+            outline-offset: 2px;
+        }
+
+        .button-secondary {
+            background-color: transparent;
+            color: var(--color-violet);
+            border-color: var(--color-violet);
+        }
+        .button-secondary:hover, .button-secondary:focus {
+            background-color: rgba(123, 97, 255, 0.05);
+            color: #6a4bff;
+            box-shadow: none;
+            transform: translateY(-2px);
+            outline: 2px solid var(--color-mint);
+            outline-offset: 2px;
+        }
+        
+        /* Gradient Backgrounds */
+        .bg-indigo {
+            background-color: var(--color-indigo);
+            color: var(--color-off-white);
+        }
+        .bg-indigo h2, .bg-indigo h3 {
+            color: var(--color-mint);
+        }
+        
+        /* Header & Navigation */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            z-index: 100;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: color 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+        .logo-subtitle {
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        
+        /* Default/Transparent State */
+        .header:not(.scrolled) .logo,
+        .header:not(.scrolled) .nav-link {
+            color: var(--color-off-white);
+        }
+        .header:not(.scrolled) .logo:hover { color: var(--color-mint); }
+
+        /* Scrolled/Solid State */
+        .header.scrolled {
+            background-color: var(--color-indigo);
+            box-shadow: var(--shadow-soft);
+        }
+        .header.scrolled .logo,
+        .header.scrolled .nav-link {
+            color: var(--color-off-white);
+        }
+        .header.scrolled .logo:hover { color: var(--color-mint); }
+        .header.scrolled .nav-link:hover { color: var(--color-mint); }
+        .header.scrolled .nav-link.active { color: var(--color-mint); }
+        .header.scrolled .nav-link::after { background-color: var(--color-mint); }
+
+
+        /* Desktop Nav Menu */
+        .nav-menu {
+            list-style: none;
+            display: none; /* Hide on mobile by default */
+        }
+
+        @media (min-width: 1024px) {
+            .nav-menu {
+                display: flex;
+                gap: 1.5rem;
+            }
+
+            .nav-link {
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 0.95rem;
+                padding: 5px 0;
+                position: relative;
+                transition: color 0.3s ease;
+                outline-offset: 3px;
+            }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                width: 0;
+                height: 2px;
+                background-color: var(--color-mint);
+                transition: width 0.3s ease, left 0.3s ease;
+            }
+
+            .nav-link:hover::after,
+            .nav-link:focus::after,
+            .nav-link.active::after {
+                width: 100%;
+                left: 0;
+            }
+        }
+        
+        /* Mobile Hamburger & Menu */
+        .hamburger-button {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 30px;
+            height: 25px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 200;
+        }
+
+        .bar {
+            width: 100%;
+            height: 3px;
+            background-color: var(--color-off-white);
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        /* Scrolled state for hamburger */
+        .header.scrolled .bar {
+            background-color: var(--color-mint);
+        }
+
+        /* Hamburger animation */
+        .hamburger-button.active .bar:nth-child(1) {
+            transform: translateY(11px) rotate(45deg);
+        }
+        .hamburger-button.active .bar:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger-button.active .bar:nth-child(3) {
+            transform: translateY(-11px) rotate(-45deg);
+        }
+
+        /* Mobile Menu Panel (Hidden by default) */
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: var(--color-indigo);
+            z-index: 150;
+            padding-top: var(--header-height);
+            transform: translateX(100%);
+            transition: transform 0.4s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .mobile-nav.open {
+            transform: translateX(0);
+        }
+        .mobile-nav-list {
+            list-style: none;
+            width: 100%;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        .mobile-nav-list li {
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .mobile-nav.open .mobile-nav-list li {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .mobile-nav-list .nav-link {
+            font-size: 1.5rem;
+            color: var(--color-off-white);
+            display: block;
+            padding: 10px;
+            transition: color 0.3s;
+            text-decoration: none;
+        }
+        .mobile-nav-list .nav-link:hover,
+        .mobile-nav-list .nav-link:focus,
+        .mobile-nav-list .nav-link.active {
+            color: var(--color-mint);
+            background-color: rgba(78, 227, 194, 0.1);
+            border-radius: var(--border-radius-lg);
+        }
+
+        .mobile-nav .button-primary {
+            width: 80%;
+            max-width: 300px;
+            font-size: 1.1rem;
+            padding: 1rem;
+        }
+
+
+        @media (min-width: 1024px) {
+            .hamburger-button, .mobile-nav {
+                display: none;
+            }
+            .header-cta {
+                display: block;
+            }
+        }
+        @media (max-width: 1023px) {
+            .header-cta {
+                display: none;
+            }
+        }
+
+
+        /* HERO Section */
+        #home {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--color-indigo) 0%, #303360 100%);
+            color: var(--color-off-white);
+            padding-top: var(--header-height);
+        }
+
+        #home h1 {
+            color: var(--color-off-white);
+            max-width: 800px;
+            margin: 0 auto 1.5rem;
+        }
+
+        #home p {
+            font-size: 1.25rem;
+            max-width: 650px;
+            margin: 0 auto 2.5rem;
+            opacity: 0.9;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero-illustration {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            border: 2px dashed rgba(78, 227, 194, 0.5);
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+        .hero-illustration p {
+            margin: 0;
+            font-size: 1rem;
+        }
+        @media (min-width: 1024px) {
+            .hero-illustration {
+                padding: 4rem;
+            }
+        }
+
+
+        /* Social Proof Bar */
+        .social-proof {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .social-proof p {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--color-mint);
+        }
+        
+        /* LLM Coach Section Styles */
+        #coach {
+            background-color: var(--color-off-white);
+        }
+        .coach-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-strong);
+            border-top: 5px solid var(--color-violet);
+        }
+        .coach-container h2 {
+             color: var(--color-dark-text);
+             margin-bottom: 0.5rem;
+        }
+        .coach-input-group {
+            display: flex;
+            gap: 1rem;
+        }
+        .coach-input-group textarea {
+            flex-grow: 1;
+            min-height: 100px;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 2px solid #ccc;
+            resize: vertical;
+            font-family: var(--font-family);
+        }
+        .coach-output-box {
+            min-height: 150px;
+            background-color: var(--color-off-white);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #ddd;
+            text-align: left;
+            position: relative;
+            color: var(--color-dark-text);
+        }
+        .coach-output-box ul {
+            padding-left: 20px;
+        }
+        .coach-output-box li {
+            margin-bottom: 0.5rem;
+        }
+        .coach-output-box p {
+            margin: 0;
+        }
+        .error-message {
+            color: #d9534f;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            .coach-input-group {
+                flex-direction: column;
+            }
+            .coach-input-group textarea {
+                min-height: 80px;
+            }
+        }
+
+
+        /* Features Section */
+        #features {
+            background-color: var(--color-off-white);
+        }
+        .features-grid {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+        .feature-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 4px solid var(--color-violet);
+        }
+        .feature-card:nth-child(even) {
+            border-color: var(--color-mint);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-strong);
+        }
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--color-violet);
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        /* How It Works Section */
+        #how-it-works .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .steps-container {
+            display: grid;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        @media (min-width: 768px) {
+            .steps-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--color-mint);
+            color: var(--color-indigo);
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(78, 227, 194, 0.5);
+            border: 5px solid rgba(255, 255, 255, 0.2);
+        }
+        #how-it-works p {
+            color: var(--color-off-white);
+            opacity: 0.8;
+        }
+        
+        /* TTS Voice Preview Styles */
+        .tts-preview-box {
+            background-color: #2b2e5a;
+            color: var(--color-off-white);
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            margin: 0 auto;
+            max-width: 700px;
+            border: 1px solid var(--color-mint);
+        }
+        .tts-preview-box h3 {
+             color: var(--color-mint);
+             margin-top: 0;
+             margin-bottom: 1.5rem;
+        }
+        .tts-input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .tts-input-group input[type="text"] {
+            flex-grow: 1;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-family: var(--font-family);
+            font-size: 1rem;
+        }
+        .tts-input-group .button {
+            padding: 0.75rem 1.5rem;
+            box-shadow: none;
+        }
+        .tts-input-group .button-primary:hover {
+            box-shadow: none;
+        }
+        .tts-input-group audio {
+            width: 100%;
+        }
+        @media (max-width: 600px) {
+            .tts-input-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 0.75rem;
+        }
+        .spinner-inner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--color-violet);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Custom Message Box Styles */
+        #custom-message-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--color-mint);
+            color: var(--color-dark-text);
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-strong);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            transform: translateY(-50px);
+            font-weight: 600;
+        }
+        #custom-message-box.error {
+            background-color: #ff6666;
+            color: white;
+        }
+        #custom-message-box.warning {
+            background-color: #ffcc00;
+            color: var(--color-dark-text);
+        }
+
+        /* Pricing Section */
+        #pricing {
+            background-color: var(--color-off-white);
+        }
+        .pricing-toggle {
+            display: inline-flex;
+            background-color: #e5e5f0;
+            padding: 0.5rem;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 3rem;
+        }
+        .pricing-toggle button {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            background-color: transparent;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 0.8rem;
+            transition: all 0.3s;
+            color: var(--color-dark-text);
+        }
+        .pricing-toggle button.active {
+            background-color: var(--color-off-white);
+            box-shadow: var(--shadow-soft);
+            color: var(--color-violet);
+        }
+
+        .pricing-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        @media (min-width: 1024px) {
+            .pricing-grid {
+                flex-direction: row;
+                justify-content: center;
+                align-items: stretch;
+            }
+        }
+
+        .price-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            border: 2px solid transparent;
+            flex: 1;
+            min-width: 300px;
+        }
+        .price-card.featured {
+            border-color: var(--color-violet);
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(123, 97, 255, 0.15);
+        }
+        .price-card.featured .plan-name {
+            color: var(--color-violet);
+        }
+        .plan-name { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .price-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .price-value span { font-size: 1.5rem; font-weight: 600; opacity: 0.7; }
+        .price-card ul {
+            list-style: none;
+            text-align: left;
+            margin: 1.5rem 0;
+            flex-grow: 1;
+        }
+        .price-card ul li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+        }
+        .price-card ul li::before {
+            content: '✅';
+            margin-right: 0.8rem;
+            font-size: 1rem;
+        }
+        .price-card .button {
+            margin-top: auto;
+        }
+
+        /* Testimonials Section */
+        #testimonials {
+            background-color: var(--color-indigo);
+        }
+        #testimonials h2 { color: var(--color-off-white); }
+        .testimonials-grid {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        .testimonial-card {
+            background-color: #2b2e5a;
+            color: var(--color-off-white);
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-strong);
+            font-style: italic;
+            border-left: 5px solid var(--color-mint);
+        }
+        .testimonial-card p {
+            margin-bottom: 1.5rem;
+        }
+        .testimonial-author {
+            font-weight: 700;
+            font-style: normal;
+            display: flex;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--color-violet);
+            border-radius: 50%;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--color-off-white);
+        }
+
+
+        /* FAQ Section */
+        #faq {
+            background-color: var(--color-off-white);
+        }
+        .faq-accordion {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .faq-item {
+            margin-bottom: 1rem;
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+        }
+        .faq-question {
+            width: 100%;
+            padding: 1.5rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--color-dark-text);
+            transition: background-color 0.2s;
+        }
+        .faq-question:hover, .faq-question:focus {
+            background-color: var(--color-off-white);
+            outline: 2px solid var(--color-mint);
+            outline-offset: -2px;
+        }
+        .faq-question-icon {
+            font-size: 1.5rem;
+            transform: rotate(0deg);
+            transition: transform 0.3s;
+            color: var(--color-violet);
+        }
+        .faq-question[aria-expanded="true"] .faq-question-icon {
+            transform: rotate(45deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+            padding: 0 1.5rem;
+        }
+        .faq-answer-content {
+            padding-bottom: 1.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+
+        /* CTA Band */
+        #cta-band {
+            padding: 4rem 1.5rem;
+            background: linear-gradient(90deg, var(--color-violet) 0%, var(--color-mint) 100%);
+            color: var(--color-off-white);
+        }
+        #cta-band h2 {
+            color: var(--color-off-white);
+            margin-bottom: 2rem;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--color-indigo);
+            color: var(--color-off-white);
+            padding: 4rem 0 1.5rem;
+            font-size: 0.9rem;
+        }
+        .footer-grid {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            margin-bottom: 3rem;
+        }
+        .footer-logo {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--color-off-white);
+        }
+        .footer-links h3 {
+            font-size: 1.1rem;
+            color: var(--color-mint);
+            margin-bottom: 1rem;
+        }
+        .footer-links ul {
+            list-style: none;
+        }
+        .footer-links ul a {
+            color: rgba(247, 248, 252, 0.7);
+            text-decoration: none;
+            display: block;
+            padding: 0.3rem 0;
+            transition: color 0.2s;
+        }
+        .footer-links ul a:hover, .footer-links ul a:focus {
+            color: var(--color-mint);
+            text-decoration: underline;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .social-icons a {
+            color: var(--color-off-white);
+            font-size: 1.5rem;
+            transition: color 0.2s;
+        }
+        .social-icons a:hover, .social-icons a:focus {
+            color: var(--color-mint);
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1.5rem;
+            text-align: center;
+            color: rgba(247, 248, 252, 0.7);
+        }
+
+        /* Email Signup */
+        .email-signup {
+            margin-top: 1rem;
+        }
+        .email-signup input[type="email"] {
+            padding: 0.75rem;
+            border-radius: 0.5rem 0 0 0.5rem;
+            border: none;
+            width: 70%;
+            max-width: 250px;
+            font-size: 0.9rem;
+        }
+        .email-signup button {
+            padding: 0.75rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            border: none;
+            background-color: var(--color-mint);
+            color: var(--color-dark-text);
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .email-signup button:hover {
+            background-color: #3fe0b8;
+        }
+        
+        /* Font Awesome for Icons */
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css');
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Custom Message Box -->
+    <div id="custom-message-box" role="status" aria-live="polite"></div>
+
+    <header class="header" role="banner">
+        <div class="container header-content">
+            <a href="#home" class="logo" aria-label="EchoSphere Home">
+                EchoSphere
+                <span class="logo-subtitle">AI Speech Tutor</span>
+            </a>
+            
+            <nav class="desktop-nav" role="navigation" aria-label="Main navigation">
+                <ul class="nav-menu" role="menubar">
+                    <li role="none"><a href="#home" class="nav-link" data-section="home" role="menuitem">Home</a></li>
+                    <li role="none"><a href="#coach" class="nav-link" data-section="coach" role="menuitem">Coach Demo</a></li>
+                    <li role="none"><a href="#features" class="nav-link" data-section="features" role="menuitem">Features</a></li>
+                    <li role="none"><a href="#how-it-works" class="nav-link" data-section="how-it-works" role="menuitem">How It Works</a></li>
+                    <li role="none"><a href="#pricing" class="nav-link" data-section="pricing" role="menuitem">Pricing</a></li>
+                    <li role="none"><a href="#testimonials" class="nav-link" data-section="testimonials" role="menuitem">Testimonials</a></li>
+                    <li role="none"><a href="#faq" class="nav-link" data-section="faq" role="menuitem">FAQ</a></li>
+                    <li role="none"><a href="#contact-footer" class="nav-link" data-section="contact" role="menuitem">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-cta">
+                <a href="#" class="button button-primary">Try EchoSphere Free</a>
+            </div>
+
+            <!-- Mobile Hamburger Button -->
+            <button class="hamburger-button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-nav" role="dialog" aria-modal="true" aria-label="Mobile navigation menu">
+        <ul class="mobile-nav-list" role="menu">
+            <li role="none"><a href="#home" class="nav-link" data-section="home" role="menuitem">Home</a></li>
+            <li role="none"><a href="#coach" class="nav-link" data-section="coach" role="menuitem">Coach Demo</a></li>
+            <li role="none"><a href="#features" class="nav-link" data-section="features" role="menuitem">Features</a></li>
+            <li role="none"><a href="#how-it-works" class="nav-link" data-section="how-it-works" role="menuitem">How It Works</a></li>
+            <li role="none"><a href="#pricing" class="nav-link" data-section="pricing" role="menuitem">Pricing</a></li>
+            <li role="none"><a href="#testimonials" class="nav-link" data-section="testimonials" role="menuitem">Testimonials</a></li>
+            <li role="none"><a href="#faq" class="nav-link" data-section="faq" role="menuitem">FAQ</a></li>
+            <li role="none"><a href="#contact-footer" class="nav-link" data-section="contact" role="menuitem">Contact</a></li>
+        </ul>
+        <a href="#" class="button button-primary">Try EchoSphere Free</a>
+    </div>
+
+    <main id="main-content">
+        <!-- HERO SECTION -->
+        <section id="home" class="section-padding" data-section-id="home">
+            <div class="container text-center">
+                <h1>Master clear, confident speech with AI.</h1>
+                <p>EchoSphere analyzes your speech in real time and coaches you on pronunciation, pace, and clarity—so you sound confident in any conversation.</p>
+                
+                <div class="hero-actions">
+                    <a href="#pricing" class="button button-primary button-lg">Try EchoSphere Free</a>
+                    <a href="#" class="button button-secondary button-lg">Watch Demo</a>
+                </div>
+
+                <div class="hero-illustration" aria-label="Placeholder for a speech coaching AI interface illustration">
+                    <p><i class="fas fa-microphone fa-2x"></i></p>
+                    <p>Dynamic AI Speech Analysis Interface Placeholder</p>
+                </div>
+
+                <div class="social-proof">
+                    <p>Trusted by 10,000+ learners worldwide</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- LLM COMMUNICATION COACH DEMO SECTION -->
+        <section id="coach" class="section-padding" data-section-id="coach">
+            <div class="container">
+                <div class="coach-container">
+                    <h2 class="text-center">✨ AI Communication Coach Demo</h2>
+                    <p class="text-center" style="margin-bottom: 0.5rem; font-size: 1.1rem; color: var(--color-dark-text);">Practice your mindset. Enter a tough scenario and get instant talking points.</p>
+                    
+                    <div class="coach-input-group">
+                        <label for="coach-input" class="sr-only">Enter your communication challenge</label>
+                        <textarea id="coach-input" placeholder="Example: 'I need to give a presentation on Q3 earnings to the board.' or 'How do I ask my boss for a raise?'"></textarea>
+                        <button id="coach-generate-btn" class="button button-primary" style="align-self: flex-end; width: 100%; max-width: 250px;">Generate Talking Points</button>
+                    </div>
+
+                    <div class="coach-output-box" role="region" aria-live="polite">
+                        <div id="coach-spinner" class="spinner"><div class="spinner-inner"></div></div>
+                        <p style="opacity: 0.6;">Your AI-generated talking points or script will appear here.</p>
+                        <div id="coach-output"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FEATURES SECTION -->
+        <section id="features" class="section-padding" data-section-id="features">
+            <div class="container">
+                <h2 class="text-center">Powerful Features to Perfect Your Voice</h2>
+                <div class="features-grid">
+                    <article class="feature-card">
+                        <span class="feature-icon"><i class="fas fa-magic"></i></span>
+                        <h3>Real-time Pronunciation Feedback</h3>
+                        <p>Our AI pinpoints exact errors in phonetics and provides instant visual and audio corrections.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-icon" style="color: var(--color-mint);"><i class="fas fa-chart-line"></i></span>
+                        <h3>Personalized Practice Plans</h3>
+                        <p>Get a custom roadmap based on your current skill level, goals, and common conversational needs.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-icon"><i class="fas fa-music"></i></span>
+                        <h3>Accent & Intonation Coach</h3>
+                        <p>Learn to control pitch and rhythm to ensure your intended meaning is clearly understood by listeners.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-icon" style="color: var(--color-mint);"><i class="fas fa-book"></i></span>
+                        <h3>Vocabulary Drills & Tracking</h3>
+                        <p>Expand your active vocabulary with context-aware exercises and monitor your progress over time.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <h3>Pacing and Clarity Metrics</h3>
+                        <p>Stop rushing or mumbling. We analyze your speaking speed and articulation for maximum impact.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-icon" style="color: var(--color-mint);"><i class="fas fa-comments"></i></span>
+                        <h3>Conversation Simulations</h3>
+                        <p>Practice high-stakes scenarios like job interviews or presentations with our dynamic AI characters.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS SECTION (TTS Integration) -->
+        <section id="how-it-works" class="section-padding bg-indigo" data-section-id="how-it-works">
+            <div class="container text-center">
+                <h2>The Simple Path to Confident Communication</h2>
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-icon">1</div>
+                        <h3>Assess</h3>
+                        <p>Record a short sample of your speech. Our AI instantly generates a comprehensive diagnostic report.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">2</div>
+                        <h3>Practice</h3>
+                        <p>Follow your tailored daily exercises and receive immediate, actionable feedback after every sentence.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">3</div>
+                        <h3>Improve</h3>
+                        <p>Track your fluency, clarity, and pronunciation gains and unlock new levels of confidence.</p>
+                    </div>
+                </div>
+                
+                <!-- TTS AI VOICE PREVIEW -->
+                <div class="tts-preview-box">
+                    <h3>✨ AI Voice Preview: Hear the Goal</h3>
+                    <p style="margin-bottom: 1.5rem; opacity: 0.9;">Type any sentence below to hear the clear, professional tone we help you achieve.</p>
+                    <div class="tts-input-group">
+                        <label for="tts-input" class="sr-only">Enter text for voice preview</label>
+                        <input type="text" id="tts-input" value="EchoSphere provides real-time feedback on your pace, clarity, and intonation." aria-label="Text to be read by AI voice">
+                        <button id="tts-play-btn" class="button button-primary">
+                            <i class="fas fa-play"></i> Play
+                        </button>
+                    </div>
+                    <audio id="tts-audio" controls style="width: 100%; height: 35px; margin-top: 1rem;"></audio>
+                    <div id="tts-spinner" class="spinner" style="background: rgba(43, 46, 90, 0.8); position: static; height: 40px; margin-top: 1rem;"><div class="spinner-inner" style="border-left-color: var(--color-mint);"></div></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PRICING SECTION -->
+        <section id="pricing" class="section-padding" data-section-id="pricing">
+            <div class="container text-center">
+                <h2>Simple Pricing, Powerful Results</h2>
+                
+                <div class="pricing-toggle" role="tablist">
+                    <button id="monthly-toggle" class="active" role="tab" aria-selected="true" aria-controls="monthly-prices">Monthly</button>
+                    <button id="annual-toggle" role="tab" aria-selected="false" aria-controls="annual-prices">Annual (Save 20%)</button>
+                </div>
+
+                <div class="pricing-grid">
+                    <!-- Free Plan -->
+                    <article class="price-card" aria-labelledby="free-plan-name">
+                        <h3 class="plan-name" id="free-plan-name">Free</h3>
+                        <p class="plan-desc">Get started with basic tools.</p>
+                        <div class="price-value">$0<span>/month</span></div>
+                        <a href="#" class="button button-secondary">Get Started</a>
+                        <ul>
+                            <li>Basic pronunciation checks</li>
+                            <li>15 minutes of practice per week</li>
+                            <li>Access to core lessons</li>
+                        </ul>
+                    </article>
+
+                    <!-- Pro Plan (Featured) -->
+                    <article class="price-card featured" aria-labelledby="pro-plan-name">
+                        <h3 class="plan-name" id="pro-plan-name">Pro</h3>
+                        <p class="plan-desc">Unlimited access and deep analysis.</p>
+                        <div id="monthly-prices">
+                            <div class="price-value">$19<span>/month</span></div>
+                        </div>
+                        <div id="annual-prices" style="display: none;">
+                            <div class="price-value">$15<span>/month</span></div>
+                            <p style="font-size: 0.9rem; margin-top: -0.5rem;">Billed $180 annually</p>
+                        </div>
+                        <a href="#" class="button button-primary">Start 7-Day Trial</a>
+                        <ul>
+                            <li>Unlimited practice time</li>
+                            <li>Real-time intonation and pace coaching</li>
+                            <li>Personalized custom plans</li>
+                            <li>Conversation simulations</li>
+                            <li>Priority support</li>
+                        </ul>
+                    </article>
+
+                    <!-- Team Plan -->
+                    <article class="price-card" aria-labelledby="team-plan-name">
+                        <h3 class="plan-name" id="team-plan-name">Team</h3>
+                        <p class="plan-desc">Perfect for small businesses and groups.</p>
+                        <div class="price-value">Custom</div>
+                        <p class="price-unit">Contact us for pricing</p>
+                        <a href="#" class="button button-secondary">Contact Sales</a>
+                        <ul>
+                            <li>Everything in Pro</li>
+                            <li>Dedicated admin dashboard</li>
+                            <li>Group progress reports</li>
+                            <li>Centralized billing</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- TESTIMONIALS SECTION -->
+        <section id="testimonials" class="section-padding" data-section-id="testimonials">
+            <div class="container text-center">
+                <h2>Hear From Our Successful Learners</h2>
+                <div class="testimonials-grid">
+                    <blockquote class="testimonial-card" aria-label="Testimonial from Alex R.">
+                        <p>"EchoSphere changed how I approach meetings. I no longer worry about my accent or speaking too fast. The real-time feedback is simply brilliant and incredibly accurate."</p>
+                        <cite class="testimonial-author">
+                            <span class="author-avatar" aria-hidden="true">AR</span>
+                            Alex R., <small>Software Engineer</small>
+                        </cite>
+                    </blockquote>
+                    <blockquote class="testimonial-card" aria-label="Testimonial from Maya S.">
+                        <p>"As a non-native speaker, this app is a game-changer. My colleagues have noticed a significant improvement in my clarity and confidence. Highly recommend the Pro plan!"</p>
+                        <cite class="testimonial-author">
+                            <span class="author-avatar" aria-hidden="true">MS</span>
+                            Maya S., <small>Marketing Manager</small>
+                        </cite>
+                    </blockquote>
+                    <blockquote class="testimonial-card" aria-label="Testimonial from Ben K.">
+                        <p>"I used to stumble over complex words, but the vocabulary drills have made me much more articulate. The personalized plan keeps me accountable and motivated."</p>
+                        <cite class="testimonial-author">
+                            <span class="author-avatar" aria-hidden="true">BK</span>
+                            Ben K., <small>University Student</small>
+                        </cite>
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ SECTION -->
+        <section id="faq" class="section-padding" data-section-id="faq">
+            <div class="container">
+                <h2 class="text-center">Frequently Asked Questions</h2>
+                <div class="faq-accordion" role="presentation">
+                    <div class="faq-item">
+                        <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-1" id="faq-q-1">
+                            Is EchoSphere suitable for all accents and languages?
+                            <span class="faq-question-icon">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-q-1">
+                            <div class="faq-answer-content">
+                                Currently, EchoSphere is optimized for English, supporting a wide range of global accents. Our AI is continually learning and expanding its linguistic capabilities to include more languages in the future.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-2" id="faq-q-2">
+                            How accurate is the real-time feedback?
+                            <span class="faq-question-icon">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-q-2">
+                            <div class="faq-answer-content">
+                                Our proprietary AI model uses deep learning trained on millions of speech samples, providing phoneme-level accuracy. We are constantly updating the model to maintain industry-leading precision in clarity and pronunciation analysis.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-3" id="faq-q-3">
+                            Do I need a special microphone?
+                            <span class="faq-question-icon">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-q-3">
+                            <div class="faq-answer-content">
+                                No, EchoSphere works perfectly fine with your device's built-in microphone (laptop, phone, or tablet). For the absolute best analysis, we recommend any modern, high-quality headset microphone.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA BAND -->
+        <section id="cta-band" data-section-id="contact">
+            <div class="container text-center">
+                <h2>Start speaking better today.</h2>
+                <a href="#pricing" class="button button-primary" style="background-color: var(--color-indigo); border-color: var(--color-indigo);">Try EchoSphere Free</a>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact-footer" class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <div class="footer-logo">EchoSphere</div>
+                    <p>Your personal AI speech tutor. We empower learners to achieve clear, confident communication.</p>
+                    <div class="social-icons">
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#careers">Careers</a></li>
+                        <li><a href="#press">Press</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#help">Help Center</a></li>
+                        <li><a href="#blog">Blog</a></li>
+                        <li><a href="#terms">Terms of Service</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h3>Stay Updated</h3>
+                    <p>Subscribe to our newsletter for tips.</p>
+                    <form class="email-signup">
+                        <label for="footer-email" class="sr-only">Email Address</label>
+                        <input type="email" id="footer-email" placeholder="Email address" required>
+                        <button type="submit">Sign Up</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; <span id="current-year"></span> EchoSphere. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Set current year in footer
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        const header = document.querySelector('.header');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('main section');
+        const hamburgerBtn = document.querySelector('.hamburger-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const root = document.documentElement;
+        
+        // --- Gemini API Setup ---
+        const apiKey = "AIzaSyD92aqe2INn0dHF7UfXmJtZqouHw57-EqI"; 
+        const LLM_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const TTS_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+        // Helper for custom, non-blocking message box
+        function showCustomMessageBox(message, type = 'info', duration = 4000) {
+            const box = document.getElementById('custom-message-box');
+            box.textContent = message;
+            box.className = ''; 
+            box.classList.add(type);
+            box.style.display = 'block';
+            
+            // Show animation
+            setTimeout(() => {
+                box.style.opacity = '1';
+                box.style.transform = 'translateY(0)';
+            }, 10);
+
+            // Hide animation
+            setTimeout(() => {
+                box.style.opacity = '0';
+                box.style.transform = 'translateY(-50px)';
+                setTimeout(() => {
+                    box.style.display = 'none';
+                }, 500);
+            }, duration);
+        }
+
+        // Helper for exponential backoff
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        if (i < maxRetries - 1) {
+                            const delay = Math.pow(2, i) * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                    }
+                    return response;
+                } catch (error) {
+                    if (i < maxRetries - 1) {
+                        const delay = Math.pow(2, i) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+                    throw error;
+                }
+            }
+            throw new Error('Fetch failed after maximum retries.');
+        }
+
+        // Helper functions for TTS (PCM to WAV conversion)
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcmData, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2; // 16-bit PCM
+
+            const wavBuffer = new ArrayBuffer(44 + pcmData.length * bytesPerSample);
+            const view = new DataView(wavBuffer);
+
+            // RIFF identifier
+            writeString(view, 0, 'RIFF');
+            // File size (44 + data size - 8)
+            view.setUint32(4, 36 + pcmData.length * bytesPerSample, true);
+            // WAVE identifier
+            writeString(view, 8, 'WAVE');
+            // fmt chunk identifier
+            writeString(view, 12, 'fmt ');
+            // fmt chunk size (16 for PCM)
+            view.setUint32(16, 16, true);
+            // Audio format (1 for PCM)
+            view.setUint16(20, 1, true);
+            // Number of channels
+            view.setUint16(22, numChannels, true);
+            // Sample rate
+            view.setUint32(24, sampleRate, true);
+            // Byte rate (SampleRate * NumChannels * BytesPerSample)
+            view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+            // Block align (NumChannels * BytesPerSample)
+            view.setUint16(32, numChannels * bytesPerSample, true);
+            // Bits per sample
+            view.setUint16(34, bytesPerSample * 8, true);
+            // data chunk identifier
+            writeString(view, 36, 'data');
+            // data chunk size
+            view.setUint32(40, pcmData.length * bytesPerSample, true);
+
+            // Write PCM data
+            let offset = 44;
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(offset, pcmData[i], true);
+                offset += bytesPerSample;
+            }
+
+            return new Blob([wavBuffer], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+        // End of TTS helper functions
+        
+        // Function for the Communication Coach (LLM Text Generation)
+        async function generateCommunicationPoints(prompt) {
+            const outputDiv = document.getElementById('coach-output');
+            const spinner = document.getElementById('coach-spinner');
+            outputDiv.innerHTML = '';
+            spinner.style.display = 'flex';
+
+            const systemPrompt = "You are the EchoSphere AI Communication Coach. Your goal is to provide brief, clear, and confident talking points or a concise opening script for the user's scenario. Respond in Markdown format using bullet points or a short, professional script. Do not include any introductory or concluding sentences.";
+            const userQuery = `Generate key talking points or an opening script for this communication scenario: "${prompt}"`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const response = await fetchWithRetry(LLM_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const generatedText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (generatedText) {
+                    // Simple markdown to HTML conversion for bullet points
+                    let htmlContent = generatedText;
+                    if (htmlContent.includes('-')) {
+                        // Assume bullet points
+                        htmlContent = '<ul><li>' + htmlContent.replace(/\n\s*-\s*/g, '</li><li>') + '</li></ul>';
+                        htmlContent = htmlContent.replace(/<ul><li><\/li><ul>/g, '<ul>'); // Cleanup empty list items if any
+                        htmlContent = htmlContent.replace(/<ul><li>\s*<br>\s*<\/li><ul>/g, '<ul>');
+                        
+                    } else {
+                        // Assume script/paragraph
+                        htmlContent = `<p>${generatedText.replace(/\n/g, '<br>')}</p>`;
+                    }
+                    outputDiv.innerHTML = htmlContent;
+                    showCustomMessageBox('Talking points generated successfully!', 'info');
+                } else {
+                    outputDiv.innerHTML = '<p class="error-message">Sorry, the AI Coach is temporarily unavailable. Please try again later.</p>';
+                    showCustomMessageBox('AI generation failed.', 'error');
+                }
+
+            } catch (error) {
+                console.error('LLM API Error:', error);
+                outputDiv.innerHTML = '<p class="error-message">Connection error. Please check your network and try again.</p>';
+                showCustomMessageBox('A network error occurred.', 'error');
+            } finally {
+                spinner.style.display = 'none';
+            }
+        }
+        
+        // Function for the AI Voice Preview (TTS)
+        async function generateAudioPreview(text) {
+            const audioPlayer = document.getElementById('tts-audio');
+            const spinner = document.getElementById('tts-spinner');
+            
+            // Disable player and show spinner
+            audioPlayer.src = ''; 
+            audioPlayer.pause();
+            spinner.style.display = 'flex';
+
+            const payload = {
+                contents: [{ parts: [{ text: text }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            // Using Charon for a firm, informative, professional voice
+                            prebuiltVoiceConfig: { voiceName: "Charon" } 
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                const response = await fetchWithRetry(TTS_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+                    const match = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = match ? parseInt(match[1], 10) : 16000; 
+                    
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    audioPlayer.src = audioUrl;
+                    audioPlayer.play();
+                    showCustomMessageBox('Audio generated and playing!', 'info');
+                } else {
+                    console.error('TTS Error:', result);
+                    showCustomMessageBox('Audio generation failed. Try shorter text.', 'error'); 
+                }
+
+            } catch (error) {
+                console.error('TTS API Error:', error);
+                showCustomMessageBox('A network error occurred while generating audio.', 'error');
+            } finally {
+                spinner.style.display = 'none';
+            }
+        }
+        
+        function setupGeminiFeatures() {
+            // LLM Coach Setup
+            const coachInput = document.getElementById('coach-input');
+            const coachButton = document.getElementById('coach-generate-btn');
+            coachButton.addEventListener('click', () => {
+                const prompt = coachInput.value.trim();
+                if (prompt.length > 10) {
+                    generateCommunicationPoints(prompt);
+                } else {
+                    showCustomMessageBox('Please enter a more detailed scenario (e.g., "Prepare for a board meeting").', 'warning');
+                }
+            });
+
+            // TTS Preview Setup
+            const ttsInput = document.getElementById('tts-input');
+            const ttsButton = document.getElementById('tts-play-btn');
+            ttsButton.addEventListener('click', () => {
+                const text = ttsInput.value.trim();
+                if (text) {
+                    generateAudioPreview(text);
+                } else {
+                    showCustomMessageBox('Please enter some text to preview the voice.', 'warning');
+                }
+            });
+            
+            // Set initial spinner display to none
+            document.getElementById('coach-spinner').style.display = 'none';
+            document.getElementById('tts-spinner').style.display = 'none';
+        }
+
+        window.addEventListener('load', setupGeminiFeatures);
+
+
+        // --- 1. Navbar Scroll State and Intersection Observer for Active Link ---
+        
+        // Change navbar appearance on scroll
+        const updateHeaderOnScroll = () => {
+            if (window.scrollY > 80) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        };
+
+        window.addEventListener('scroll', updateHeaderOnScroll);
+        window.addEventListener('DOMContentLoaded', updateHeaderOnScroll);
+
+        // Intersection Observer for Active Link Highlighting
+        const observerOptions = {
+            root: null, // viewport
+            rootMargin: `-${header.offsetHeight + 1}px 0px -50% 0px`, // Use header height for offset
+            threshold: 0,
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const currentSectionId = entry.target.id;
+
+                    // Remove active class from all links
+                    navLinks.forEach(link => link.classList.remove('active'));
+
+                    // Add active class to the corresponding link
+                    const targetLink = document.querySelector(`.nav-link[href="#${currentSectionId}"]`);
+                    if (targetLink) {
+                        targetLink.classList.add('active');
+                    }
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            // Only observe sections with IDs that match the navigation links
+            if (section.id) {
+                observer.observe(section);
+            }
+        });
+
+        // --- 2. Mobile Menu Logic ---
+
+        const toggleMobileMenu = () => {
+            const isOpen = mobileMenu.classList.toggle('open');
+            hamburgerBtn.classList.toggle('active');
+            hamburgerBtn.setAttribute('aria-expanded', isOpen);
+            
+            // Focus trapping (simple implementation)
+            if (isOpen) {
+                // Prevent scrolling background
+                root.style.overflowY = 'hidden';
+                // Focus the first link in the mobile menu
+                mobileMenu.querySelector('.nav-link').focus();
+            } else {
+                // Restore scrolling background
+                root.style.overflowY = '';
+                // Restore focus to the button
+                hamburgerBtn.focus();
+            }
+
+            // Animate list items
+            mobileMenu.querySelectorAll('.mobile-nav-list li').forEach((li, index) => {
+                li.style.transitionDelay = isOpen ? `${index * 0.05}s` : '0s';
+            });
+        };
+
+        hamburgerBtn.addEventListener('click', toggleMobileMenu);
+
+        // Close mobile menu on link click or outside click
+        document.addEventListener('click', (e) => {
+            if (mobileMenu.classList.contains('open')) {
+                const isNavClick = e.target.closest('.mobile-nav') || e.target.closest('.hamburger-button');
+
+                // Check if the click is on a link inside the mobile menu
+                if (e.target.matches('.mobile-nav-list .nav-link')) {
+                    // Slight delay to allow smooth scroll to start
+                    setTimeout(toggleMobileMenu, 300); 
+                } else if (!isNavClick) {
+                    toggleMobileMenu(); // Clicked outside
+                }
+            }
+        });
+
+        // --- 3. Smooth Scroll and Reduced Motion Check ---
+        
+        // Handle smooth scroll for internal links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href === '#' || href === '#main-content') return; 
+
+                // Check for reduced motion preference
+                const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (!prefersReducedMotion) {
+                    e.preventDefault();
+                    const targetId = href.substring(1);
+                    const targetElement = document.getElementById(targetId);
+
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - header.offsetHeight,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // --- 4. Pricing Toggle Logic ---
+
+        const monthlyToggle = document.getElementById('monthly-toggle');
+        const annualToggle = document.getElementById('annual-toggle');
+        const monthlyPrices = document.getElementById('monthly-prices');
+        const annualPrices = document.getElementById('annual-prices');
+
+        const handlePriceToggle = (activeToggle, inactiveToggle, activePrice, inactivePrice) => {
+            activeToggle.classList.add('active');
+            activeToggle.setAttribute('aria-selected', 'true');
+            inactiveToggle.classList.remove('active');
+            inactiveToggle.setAttribute('aria-selected', 'false');
+            
+            activePrice.style.display = 'block';
+            inactivePrice.style.display = 'none';
+        };
+
+        monthlyToggle.addEventListener('click', () => {
+            handlePriceToggle(monthlyToggle, annualToggle, monthlyPrices, annualPrices);
+        });
+
+        annualToggle.addEventListener('click', () => {
+            handlePriceToggle(annualToggle, monthlyToggle, annualPrices, monthlyPrices);
+        });
+
+        // --- 5. FAQ Accordion Logic ---
+        
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', () => {
+                const expanded = question.getAttribute('aria-expanded') === 'true' || false;
+                const answer = document.getElementById(question.getAttribute('aria-controls'));
+                
+                // Close all other open FAQs
+                faqQuestions.forEach(q => {
+                    if (q !== question && q.getAttribute('aria-expanded') === 'true') {
+                        q.setAttribute('aria-expanded', 'false');
+                        document.getElementById(q.getAttribute('aria-controls')).style.maxHeight = 0;
+                    }
+                });
+
+                // Toggle current FAQ
+                question.setAttribute('aria-expanded', !expanded);
+                if (!expanded) {
+                    answer.style.maxHeight = answer.scrollHeight + "px";
+                } else {
+                    answer.style.maxHeight = 0;
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
